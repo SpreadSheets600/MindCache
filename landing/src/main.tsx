@@ -1,3 +1,4 @@
+import screenImage from "./screen.webp";
 import { createRoot } from "react-dom/client";
 import { useState } from "react";
 import { Orbit as Logo, ArrowUpRight } from "lucide-react";
@@ -84,6 +85,24 @@ function Site() {
             <h3>{title}</h3>
             <p>{excerpt}</p>
           </article>
+        </section>
+        <section className="capture">
+          <h2>Your workspace</h2>
+          <figure>
+            <div>
+              <a target="_blank" rel="noopener" href={screenImage}>
+                <img
+                  loading="lazy"
+                  src={screenImage}
+                  alt="MindCache Documents workspace with search, note capture and recent pages"
+                />
+              </a>
+            </div>
+            <figcaption>
+              The Documents view with sample pages and notes. Open the image for
+              full size.
+            </figcaption>
+          </figure>
         </section>
         <section className="split">
           <h2>What stays local?</h2>

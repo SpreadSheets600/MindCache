@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindCache: find what you have already read</title>
+<meta name="description" content="A personal memory for the web. MindCache saves the pages you choose, indexes them on your computer, and finds them again by meaning as well as by words.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%232f6f57'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23f6f4ee' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f4ee;--card:#fffdf8;--ink:#1c211e;--dim:#5b645e;--line:#dedbd0;--green:#2f6f57;--clay:#c8693f;--soft:#e3eee8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Segoe UI",system-ui,-apple-system,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;font-size:15px}
+nav b{font-size:18px;letter-spacing:-.01em}
+nav a{text-decoration:none;margin-left:22px;color:var(--dim)}
+nav a:hover{color:var(--ink)}
+h1{font-size:clamp(2.6rem,6.6vw,5rem);line-height:1.02;letter-spacing:-.04em;margin:60px 0 20px;max-width:13ch}
+h1 em{font-style:normal;color:var(--green)}
+.lede{font-size:1.25rem;color:var(--dim);max-width:40ch;margin:0 0 30px}
+.btn{display:inline-block;background:var(--green);color:#fff;padding:13px 24px;border-radius:10px;text-decoration:none;font-weight:600}
+.btn:hover{background:#245844}
+.btn.alt{background:none;color:var(--ink);border:1.5px solid #bdb9ab;margin-left:8px}
+.btn.alt:hover{border-color:var(--ink)}
+a:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+.demo{margin-top:60px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 30px 60px -40px rgba(28,33,30,.4)}
+.bar{display:flex;align-items:center;gap:12px;border:1.5px solid var(--ink);border-radius:12px;padding:12px 16px;background:#fff;font-size:18px;min-height:52px}
+.bar span{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 22px}
+.chips button{font:inherit;font-size:15px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;color:var(--ink)}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.res{display:grid;gap:10px}
+.r{display:grid;grid-template-columns:1fr auto;gap:4px 18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.r b{font-weight:600}
+.r small{color:var(--dim);grid-column:1}
+.r .sc{grid-row:1/3;grid-column:2;text-align:right;font-weight:700;color:var(--green)}
+.r .sc i{display:block;font:500 12.5px "Segoe UI",system-ui,sans-serif;font-style:normal;color:var(--dim)}
+.cap{font-size:13.5px;color:var(--dim);margin:14px 0 0}
+section{padding:112px 0 0}
+h2{font-size:clamp(1.8rem,3.6vw,2.7rem);line-height:1.1;letter-spacing:-.03em;margin:0 0 14px;max-width:20ch}
+.sub{color:var(--dim);max-width:56ch;margin:0 0 40px}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid var(--ink)}
+.four div{padding:20px 22px 0 0}
+.four b{display:block;margin-bottom:4px}
+.four span{font-size:15.5px;color:var(--dim)}
+kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font:13.5px ui-monospace,Consolas,monospace;white-space:nowrap}
+code{background:#ebe8dc;padding:1px 6px;border-radius:5px;font:.86em ui-monospace,Consolas,monospace}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;align-items:stretch}
+.flow div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;font-size:15px;position:relative}
+.flow div b{display:block;margin-bottom:2px}
+.flow div span{color:var(--dim)}
+.flow div:not(:last-child)::after{content:"→";position:absolute;right:-17px;top:50%;transform:translateY(-50%);color:var(--clay);font-weight:700;z-index:1}
+.rank{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.rank ul{margin:0;padding:0;list-style:none}
+.rank li{padding:13px 0;border-top:1px solid var(--line)}
+.rank li b{display:block}
+.rank li span{color:var(--dim);font-size:15.5px}
+.note{background:var(--soft);border-radius:14px;padding:26px 28px}
+.note h3{margin:0 0 8px;font-size:1.15rem}
+.note p{margin:0 0 10px;color:#34423b}
+.note p:last-child{margin:0}
+.cmd{background:#1c211e;color:#eef0ea;border-radius:12px;padding:20px 22px;font:15px/1.7 ui-monospace,Consolas,monospace;overflow:auto}
+.cmd i{color:#8d968f;font-style:normal}
+.end{margin:112px 0 0;background:var(--green);color:#f1f6f2;border-radius:20px;padding:64px 32px;text-align:center}
+.end h2{color:#fff;margin-inline:auto}
+.end p{margin:0 auto 26px;max-width:44ch;color:#d3e4da}
+.end .btn{background:#fff;color:var(--green)}
+footer{padding:32px 0 52px;color:var(--dim);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+@media (max-width:860px){.four{grid-template-columns:1fr 1fr}.flow{grid-template-columns:1fr}.flow div:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-18px;transform:translateX(-50%)}.rank{grid-template-columns:1fr;gap:28px}.btn.alt{margin:12px 0 0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><b>MindCache</b><div><a href="#capture">Capture</a><a href="#search">Search</a><a href="#privacy">Privacy</a><a href="#start">Start</a><a href="https://github.com/SpreadSheets600/MindCache">GitHub</a></div></nav>
+
+<header>
+  <h1>Find what you <em>already read.</em></h1>
+  <p class="lede">MindCache keeps the pages, notes and files you choose, and finds them again by what they mean, not only by the words you remember.</p>
+  <a class="btn" href="#start">Set it up</a><a class="btn alt" href="https://github.com/SpreadSheets600/MindCache">View source</a>
+
+  <div class="demo">
+    <div class="bar" aria-live="polite"><span>Search</span><strong id="q">that article about keeping a database fast</strong></div>
+    <div class="chips" role="group" aria-label="Sample searches">
+      <button aria-pressed="true" data-i="0">that article about keeping a database fast</button>
+      <button aria-pressed="false" data-i="1">the video on how transformers work</button>
+      <button aria-pressed="false" data-i="2">repo for tidying browser tabs</button>
+    </div>
+    <div class="res" id="res"></div>
+    <p class="cap">A sample of how results read, with made-up pages and scores. It is not running the real search.</p>
+  </div>
+</header>
+
+<section id="capture">
+  <h2>You decide what gets saved.</h2>
+  <p class="sub">New installs start with automatic tracking off. Turn it on, or save pages one at a time.</p>
+  <div class="four">
+    <div><b>Automatic</b><span>After you stay on a page for a while. 10 seconds by default.</span></div>
+    <div><b>Keyboard</b><span><kbd>Ctrl+Shift+S</kbd> saves the current page.</span></div>
+    <div><b>Popup</b><span>A "Save to MindCache" button when auto-tracking is off.</span></div>
+    <div><b>Right-click</b><span>Save a page, a link or a text selection from the menu.</span></div>
+  </div>
+  <p class="sub" style="margin-top:30px">Login pages, binaries, images and documents are skipped, and you can exclude whole domains. Text is extracted in your browser with Defuddle, so it works behind logins and on pages built in JavaScript. YouTube transcripts and GitHub and X metadata are handled by their own extractors.</p>
+</section>
+
+<section>
+  <h2>From a page to an answer.</h2>
+  <p class="sub">Everything captured is indexed on your computer.</p>
+  <div class="flow">
+    <div><b>Extract</b><span>Clean text from the page, a transcript or repo metadata.</span></div>
+    <div><b>Embed</b><span>A text embedding and keywords and entities.</span></div>
+    <div><b>Store</b><span>SQLite for documents, FAISS for vectors, BM25 for words.</span></div>
+    <div><b>Search</b><span>Your query runs against all three at once.</span></div>
+    <div><b>Rank</b><span>Scores are fused and weak matches are dropped.</span></div>
+  </div>
+</section>
+
+<section id="search">
+  <div class="rank">
+    <div>
+      <h2>Words and meaning, together.</h2>
+      <p class="sub">Search matches the words you type right away, and the meaning follows a moment later. Notes, pages and uploaded files are searched together.</p>
+      <p class="sub" style="margin:0">Open the spotlight search from any tab with <kbd>Ctrl+Shift+K</kbd>. Results show a relevance percentage, the domain and keywords, and call out a Best Match (65% or more) or a Strong Match (55% or more).</p>
+    </div>
+    <ul>
+      <li><b>Vector similarity</b><span>FAISS cosine search over 768-dimension embeddings.</span></li>
+      <li><b>BM25</b><span>Classic keyword matching for exact terms.</span></li>
+      <li><b>Metadata and recency</b><span>Title and keyword overlap, platform details, and a decay for old pages.</span></li>
+      <li><b>Quality boosts</b><span>Pages you spent over a minute on, long articles, GitHub, PDFs and docs, and pages you revisit rank higher.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>See how it connects.</h2>
+  <p class="sub">A knowledge graph links documents with the people, companies, technologies and projects they mention, and with shared keywords. Filter by how often a keyword appears and choose how nodes are coloured.</p>
+  <p class="sub" style="margin:0">Ask for a summary of any saved item in the web app. Summaries use the generation model you choose, and sending anything to a remote service is opt-in.</p>
+</section>
+
+<section id="privacy">
+  <div class="note">
+    <h3>What stays on your computer, and what does not.</h3>
+    <p>Captured content and its indexes are stored locally. Embeddings always run on your computer with EmbeddingGemma 2, downloaded once from the Models page. Until it is downloaded, search falls back to words only.</p>
+    <p>MindCache is not fully offline. Page fetching and model downloads use the network, and text generation can use Ollama or an OpenAI-compatible API with your own key. Remote endpoints need your explicit consent and HTTPS.</p>
+    <p>You can pause tracking, keep search logging private, exclude domains, and clear what was stored.</p>
+  </div>
+</section>
+
+<section id="start">
+  <h2>Run it yourself.</h2>
+  <p class="sub">You need Python, uv, Node.js and npm. Then load <code>extension/dist/</code> as an unpacked extension in Chrome or Brave.</p>
+  <div class="cmd"><i># install the backend and build the extension</i><br>./setup.sh<br><i># start the local service</i><br>./start.sh<br><i># then open</i><br>http://127.0.0.1:8000/app/</div>
+</section>
+
+<div class="end">
+  <h2>Remember on purpose.</h2>
+  <p>Open source, with a web app, a browser extension and a Flutter desktop app sharing one memory.</p>
+  <a class="btn" href="https://github.com/SpreadSheets600/MindCache">Get MindCache</a>
+</div>
+<footer><span>MindCache by SpreadSheets600</span><span><a href="https://github.com/SpreadSheets600/MindCache/tree/main/docs">Documentation</a></span></footer>
+</div>
+<script>
+const data=[
+ {q:"that article about keeping a database fast",r:[["Why your Postgres queries are slow","use-the-index.example · read 4 min","92%","Best match · meaning"],["SQLite performance tuning","sqlite.example/optimize","71%","Strong match · meaning"],["Notes: indexing strategy","your note","58%","Strong match · keywords"]]},
+ {q:"the video on how transformers work",r:[["Attention is all you need, explained","video.example · transcript","94%","Best match · transcript"],["Illustrated guide to attention","blog.example/attention","73%","Best match · meaning"],["Paper: Attention Is All You Need","uploaded PDF","61%","Strong match · keywords"]]},
+ {q:"repo for tidying browser tabs",r:[["TidyTabs","github.example · repository","90%","Best match · title"],["Tab Suspender, a Chrome extension","store.example","66%","Best match · meaning"],["Group tabs with the tabGroups API","docs.example","56%","Strong match · keywords"]]}];
+const res=document.getElementById("res"),q=document.getElementById("q"),btns=[...document.querySelectorAll(".chips button")];
+function show(i){
+  q.textContent=data[i].q;
+  res.replaceChildren(...data[i].r.map(([t,s,p,m])=>{const d=document.createElement("div");d.className="r";
+    d.innerHTML="<b></b><div class='sc'></div><small></small>";d.querySelector("b").textContent=t;d.querySelector("small").textContent=s;
+    const sc=d.querySelector(".sc");sc.textContent=p;const l=document.createElement("i");l.textContent=m;sc.append(l);return d}));
+  btns.forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+}
+btns.forEach(b=>b.addEventListener("click",()=>show(+b.dataset.i)));
+show(0);
+</script>
+</body>
+</html>

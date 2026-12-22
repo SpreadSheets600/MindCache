@@ -1,0 +1,243 @@
+---
+import { BookOpen, FileText, FolderOpen, Image, Play, Search } from "@lucide/astro";
+import Base from "../components/Base.astro";
+import GitHub from "../components/GitHub.astro";
+
+const repo = "https://github.com/SpreadSheets600/MindCache";
+const setup = `${repo}#quick-start`;
+const stars: [number, number, string][] = [
+  [150, 210, "Sourdough basics"],
+  [270, 130, "Bread ovens"],
+  [355, 250, "Yeast, explained"],
+  [90, 330, "Pasta by hand"],
+  [560, 110, "Why sunsets glow"],
+  [690, 190, "Prisms"],
+  [515, 262, "Rayleigh scattering"],
+  [980, 130, "Creaky cranks"],
+  [1090, 230, "Chain care"],
+  [860, 285, "Workshop tools"],
+  [700, 390, "Faces and recall"],
+  [560, 410, "Memory palaces"],
+  [820, 440, "Spaced practice"],
+];
+---
+
+<Base
+  title="MindCache: find any page by what you remember"
+  description="MindCache saves the pages, videos, notes and files you choose, then finds them by meaning or by word. The index stays on your computer."
+  icon="/icon.png"
+  themeColor="#0a1a4c"
+>
+  <header class="nav" slot="header">
+    <div class="wrap">
+      <a class="brand" href="#top"><img src="/icon.png" alt="" width="36" height="36" />MindCache</a>
+      <nav aria-label="Sections">
+        <a href="#meaning">How search works</a>
+        <a href="#features">Features</a>
+        <a href="#private">Privacy</a>
+      </nav>
+      <a class="gh" href={repo} aria-label="GitHub"><GitHub /><span>GitHub</span></a>
+      <a class="btn" href="#setup">Get started</a>
+    </div>
+  </header>
+
+  <Fragment slot="hero">
+    <div class="wrap">
+      <h1>Find any page by<br /><em>what you remember.</em></h1>
+      <p class="sub">
+        MindCache searches the pages, videos and files you’ve saved, even when your words don’t match theirs. It runs on
+        your own computer.
+      </p>
+      <div class="cta">
+        <a class="btn" href="#setup">Set up MindCache</a>
+        <a class="btn alt" href={repo}><GitHub />View source</a>
+      </div>
+    </div>
+    <div class="window">
+      <label class="ask"><Search /><span class="sr">Search the sample memory</span><input id="q" type="search" value="that bread thing with the starter" placeholder="Describe what you remember" autocomplete="off" /></label>
+      <div class="try">
+        <button data-q="that bread thing with the starter" aria-pressed="true">that bread thing with the starter</button>
+        <button data-q="why the evening sky goes red" aria-pressed="false">why the evening sky goes red</button>
+        <button data-q="fix my squeaky bicycle" aria-pressed="false">fix my squeaky bicycle</button>
+        <button data-q="how to remember names" aria-pressed="false">how to remember names</button>
+      </div>
+      <ul class="found" id="found" aria-live="polite">
+        <li style="--i:0"><span class="kind">Page</span><div><b>Sourdough for patient people</b><p>Feed the culture twice a day until it doubles in size.</p></div><em>Matched by meaning</em></li>
+        <li style="--i:1"><span class="kind">Note</span><div><b>Weekend baking</b><p>Lid on for twenty minutes, then off for the crust.</p></div><em>Related</em></li>
+      </ul>
+      <div class="under"><span>Seven sample items</span><span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>K</kbd> opens this on any page</span></div>
+    </div>
+    <p class="caption">A sample you can search. The top result shares none of the question’s key words.</p>
+  </Fragment>
+
+  <div class="wrap">
+    <section class="sec" id="meaning">
+      <div class="head">
+        <h2>Things that mean the same sit close together.</h2>
+        <p>
+          MindCache places everything you save on a map of meaning. Your question lands on the same map, and the nearest
+          items are your answers.
+        </p>
+      </div>
+      <div class="sky">
+        <div class="seg" role="group" aria-label="Choose a question">
+          <button data-at="215,215" aria-pressed="true">my dough won’t rise</button>
+          <button data-at="600,170" aria-pressed="false">red evening light</button>
+          <button data-at="995,205" aria-pressed="false">noisy pedals</button>
+          <button data-at="690,440" aria-pressed="false">learning names</button>
+        </div>
+        <svg id="map" viewBox="0 0 1200 520" role="img" aria-label="A star map of saved items, with lines from the chosen question to the three closest ones">
+          <g id="lines"></g>
+          {stars.map(([x, y, name]) => <g data-x={x} data-y={y}><circle class="item" cx={x} cy={y} r="4.5" /><text x={x} y={y - 16}>{name}</text></g>)}
+          <g id="you"><circle class="you" r="13" /><circle r="5" fill="#ffd166" /><text class="youtext" y="40"></text></g>
+        </svg>
+      </div>
+      <p class="caption">A simplified picture. The real map has 768 dimensions.</p>
+      <dl class="facts">
+        <div><dt>768</dt><dd>numbers describe each passage</dd></div>
+        <div><dt>1.4 GB</dt><dd>search model, downloaded once</dd></div>
+        <div><dt>3 apps</dt><dd>browser extension, web and desktop</dd></div>
+        <div><dt>0</dt><dd>accounts to create</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec">
+      <div class="path">
+        <div class="head">
+          <h2>What happens when you save a page.</h2>
+          <p>Each step runs on your computer, from reading the page to ranking the results.</p>
+        </div>
+        <ol>
+          <li>
+            <div><h3>The extension reads it</h3><p>It takes the article from your open tab and drops the menus and sidebars. Pages you’re signed in to work too.</p></div>
+            <div class="ui bars" aria-hidden="true"><i style="width:36%"></i><i class="on"></i><i class="on" style="width:94%"></i><i class="on" style="width:78%"></i><i style="width:52%"></i></div>
+          </li>
+          <li>
+            <div><h3>A local model learns its meaning</h3><p>EmbeddingGemma 2 turns each passage into numbers. Similar ideas get similar numbers.</p></div>
+            <div class="ui nums" aria-hidden="true">0.021 -0.114 0.087<br />0.203 0.009 -0.056<br />-0.071 0.148 0.032 …</div>
+          </li>
+          <li>
+            <div><h3>Search checks words and meaning</h3><p>Exact words show up at once. Results by meaning join them a moment later.</p></div>
+            <div class="ui duo" aria-hidden="true"><span>Words<i style="--c:var(--star);--w:46%"></i></span><span>Meaning<i style="--c:var(--accent);--w:88%"></i></span></div>
+          </li>
+          <li>
+            <div><h3>Pages you valued rise</h3><p>Time spent, return visits and the results you open all move a page up the list.</p></div>
+            <div class="ui duo" aria-hidden="true"><span>Read<i style="--c:var(--accent);--w:80%"></i></span><span>Revisited<i style="--c:var(--accent);--w:58%"></i></span><span>Opened<i style="--c:var(--accent);--w:38%"></i></span></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="sec" id="features">
+      <div class="head">
+        <h2>One search for everything you keep.</h2>
+        <p>Web pages, videos, notes and the files already on your disk.</p>
+      </div>
+      <div class="bento">
+        <article class="cell w3">
+          <div class="stage art" style="--pos:50% 0%;--zoom:180%">
+            <div class="ui clip">
+              <div class="screen"><Play /></div><div class="rail"></div>
+              <p><b>4:12</b>Short waves scatter away long before dusk.</p>
+            </div>
+          </div>
+          <div class="txt"><h3>Jump to the moment in a video</h3><p>YouTube transcripts are saved with their times, so a result can point to the part you remember.</p></div>
+        </article>
+        <article class="cell w3">
+          <div class="stage art" style="--pos:20% 74%;--zoom:190%">
+            <ul class="ui files">
+              <li><FolderOpen />Research <span>Watching</span></li>
+              <li><FileText />interview-notes.md <span>Updated</span></li>
+              <li><BookOpen />field-guide.pdf <span>Indexed</span></li>
+              <li><Image />whiteboard.png <span>Text read</span></li>
+            </ul>
+          </div>
+          <div class="txt"><h3>Point it at a folder</h3><p>Files stay searchable as they change. With Tesseract installed, MindCache can read the text in images too.</p></div>
+        </article>
+        <article class="cell">
+          <div class="stage">
+            <ul class="ways">
+              <li>Shortcut<span><kbd>Ctrl</kbd><kbd>Shift</kbd><kbd>S</kbd></span></li>
+              <li>Right-click<span>page, link or text</span></li>
+              <li>Extension button<span>one click</span></li>
+              <li>Automatic<span>after 10 seconds</span></li>
+            </ul>
+          </div>
+          <div class="txt"><h3>Save it your way</h3><p>Automatic saving is off until you turn it on. You can exclude any site.</p></div>
+        </article>
+        <article class="cell">
+          <div class="stage">
+            <svg class="graph" viewBox="0 0 280 200" role="img" aria-label="A small graph linking topics, people and pages">
+              <line x1="140" y1="96" x2="58" y2="48" /><line x1="140" y1="96" x2="226" y2="42" /><line x1="140" y1="96" x2="70" y2="156" /><line x1="140" y1="96" x2="218" y2="150" /><line x1="58" y1="48" x2="70" y2="156" />
+              <circle cx="140" cy="96" r="22" fill="#ffd166" /><circle cx="58" cy="48" r="13" fill="#86b2ff" /><circle cx="226" cy="42" r="11" fill="#7fd6c2" /><circle cx="70" cy="156" r="12" fill="#86b2ff" /><circle cx="218" cy="150" r="15" fill="#f29cb7" />
+              <text x="140" y="138">Light</text><text x="58" y="26">Prisms</text><text x="226" y="22">Newton</text><text x="70" y="188">Sunsets</text><text x="218" y="185">Cameras</text>
+            </svg>
+          </div>
+          <div class="txt"><h3>See what connects</h3><p>The knowledge graph links people, companies, projects and topics across everything you’ve saved.</p></div>
+        </article>
+        <article class="cell">
+          <div class="stage">
+            <div class="ui modes"><div><span>Tabs</span><span>Memory</span></div><ul><li>Workshop tools</li><li>Sourdough for patient people</li><li>Trip planning</li></ul></div>
+          </div>
+          <div class="txt"><h3>Find the tab that’s already open</h3><p>Press Tab in the search box to switch between open tabs and saved memory.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="private">
+      <h2>What stays on your computer, and what doesn’t.</h2>
+      <div class="local">
+        <div>
+          <h3>Stays with you</h3>
+          <ul>
+            <li>Saved pages, notes and files<span>Kept in a database on your disk.</span></li>
+            <li>The search index and the search model<span>Built and run locally.</span></li>
+            <li>What you search for<span>You can turn logging off or clear it.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Uses the network</h3>
+          <ul>
+            <li>Downloading the model<span>Once, when you ask for it.</span></li>
+            <li>Fetching a page<span>When the extension can’t read it directly.</span></li>
+            <li>Online AI summaries<span>Only if you add a key and agree to it. Local models work too.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="setup">
+      <div class="close">
+        <div>
+          <h2>Start remembering in three steps.</h2>
+          <p>You’ll need Python, uv, Node.js and npm. Search works by word straight away, and by meaning once the model is downloaded.</p>
+          <div class="cta"><a class="btn" href={setup}>Read the setup guide</a><a class="btn alt" href={`${repo}/tree/main/docs`}>Browse the docs</a></div>
+        </div>
+        <ol class="ui steps">
+          <li><div>Clone the project and install it.<div class="cmd"><code tabindex="0">./setup.sh</code><button data-copy="./setup.sh" aria-label="Copy the setup command">Copy</button></div></div></li>
+          <li><div>Start MindCache.<div class="cmd"><code tabindex="0">./start.sh</code><button data-copy="./start.sh" aria-label="Copy the start command">Copy</button></div></div></li>
+          <li><div>In Chrome or Brave, load <code>extension/dist</code> as an unpacked extension. It connects by itself.</div></li>
+        </ol>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot" slot="footer">
+    <div class="wrap">
+      <div>
+        <a class="brand" href="#top"><img src="/icon.png" alt="" width="36" height="36" />MindCache</a>
+        <p>A searchable memory for your browser and your files, by <a href="https://spreadsheets600.xyz">SpreadSheets600</a>.</p>
+      </div>
+      <ul>
+        <li><a href={repo}>Source code</a></li>
+        <li><a href={`${repo}/tree/main/docs`}>Documentation</a></li>
+        <li><a href={`${repo}/issues`}>Report a problem</a></li>
+      </ul>
+    </div>
+  </footer>
+</Base>
+
+<script>
+  import "../scripts/demo";
+  import "../scripts/copy";
+</script>

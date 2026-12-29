@@ -102,7 +102,7 @@ export function drawGraph(canvas, graph, label, { open, go }) {
       canvas.style.color = `var(${name})`;
       return style.color;
     };
-    const [text, muted, accent, line] = ["--text", "--muted", "--accent", "--line"].map(probe);
+    const [text, muted, accent] = ["--text", "--muted", "--accent"].map(probe);
     context.setTransform(scale, 0, 0, scale, 0, 0);
     context.clearRect(0, 0, width, height);
     context.translate(width / 2, height / 2);
@@ -112,7 +112,8 @@ export function drawGraph(canvas, graph, label, { open, go }) {
     context.lineWidth = 1 / camera.zoom;
     for (const { from, to } of links) {
       const chosen = hovered && (from === hovered || to === hovered);
-      context.strokeStyle = chosen ? accent : line;
+      context.strokeStyle = chosen ? accent : muted;
+      context.globalAlpha = chosen ? 1 : hovered ? 0.15 : 0.4;
       context.beginPath();
       context.moveTo(from.x, from.y);
       context.lineTo(to.x, to.y);
@@ -125,19 +126,20 @@ export function drawGraph(canvas, graph, label, { open, go }) {
       context.arc(node.x, node.y, node.radius / Math.sqrt(camera.zoom), 0, Math.PI * 2);
       context.fill();
     }
-    context.fillStyle = text;
     context.textAlign = "center";
     context.font = `500 ${13 / camera.zoom}px system-ui, sans-serif`;
     const taken = [];
-    const named = all.filter((node) => node.topic || node === hovered).sort((a, b) => (b === hovered) - (a === hovered) || b.radius - a.radius);
+    const named = [...all].sort((a, b) => (b === hovered) - (a === hovered) || b.radius - a.radius);
     for (const node of named) {
-      const name = node.title.length > 48 ? `${node.title.slice(0, 47)}…` : node.title;
+      const most = node === hovered ? 60 : 24;
+      const name = node.title.length > most ? `${node.title.slice(0, most - 1).trimEnd()}…` : node.title;
       const half = context.measureText(name).width / 2 + 4 / camera.zoom;
       const y = node.y - (node.radius + 7) / camera.zoom;
       const box = [node.x - half, node.x + half, y - 14 / camera.zoom, y + 4 / camera.zoom];
       if (taken.some((other) => box[0] < other[1] && box[1] > other[0] && box[2] < other[3] && box[3] > other[2])) continue;
       taken.push(box);
       context.globalAlpha = shown(node) ? 1 : 0.25;
+      context.fillStyle = node.topic || node === hovered ? text : muted;
       context.fillText(name, node.x, y);
     }
     context.globalAlpha = 1;

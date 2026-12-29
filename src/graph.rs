@@ -13,6 +13,7 @@ use crate::{
 };
 
 const TITLE_WEIGHT: usize = 3;
+const LEAST_USES: usize = 2;
 const TOPICS_PER_ITEM: usize = 10;
 const RECENT_ITEMS: usize = 250;
 const SHOWN_TOPICS: usize = 40;
@@ -21,15 +22,24 @@ const NEIGHBOURS: usize = 2;
 const VECTORS_PER_ITEM: usize = 8;
 const COMMON_SHARE: f64 = 0.4;
 const RELATED: f32 = 0.78;
-const PLAIN_WORDS: [&str; 74] = [
-    "all", "also", "any", "back", "because", "been", "before", "being", "best", "between", "both",
-    "could", "did", "each", "even", "every", "first", "get", "good", "here", "him", "his", "her",
-    "http", "https", "just", "know", "last", "like", "made", "make", "many", "may", "more", "most",
-    "much", "need", "new", "now", "off", "one", "only", "other", "out", "over", "own", "part",
-    "per", "see", "she", "should", "some", "still", "such", "take", "them", "through", "time",
-    "too", "two", "under", "until", "use", "used", "using", "very", "want", "way", "well", "while",
-    "without", "work", "would", "www",
-];
+const PLAIN_WORDS: &str = "\
+    add added after again against all along also although always among another any anything \
+    april archived around article ask august available away back because become been before \
+    being below best better between big bit both call called check click com come common contact \
+    content cookie cookies copy could day days december did different doi down during each easy \
+    edit edited else end enough even every example february few first following found free full \
+    general get getting github give given gives going good great group help her here him his \
+    home however html http https important include includes including instead isbn january july \
+    june just keep know large last later learn least left less let level like list little login \
+    long look looking lot made main make many march may might month months more most much must \
+    name need never new next nothing november now number october off often old once one only \
+    open org original other others out over own page pages part pdf people per place please \
+    point possible privacy put read really retrieved right run same say says second section see \
+    september set several share she short should side sign simple since site small some \
+    something sometimes start still subscribe such sure take tell them thing things think those \
+    three through time today together too top try turn two type under until upon use used useful \
+    users using usually various version very via view want way website week weeks well whether \
+    while wikipedia within without work world would write www year years yes yet youtube";
 
 pub fn topics<'a>(title: &str, texts: impl Iterator<Item = &'a str>) -> Vec<(String, f64)> {
     let mut counts: HashMap<String, usize> = HashMap::new();
@@ -47,10 +57,13 @@ pub fn topics<'a>(title: &str, texts: impl Iterator<Item = &'a str>) -> Vec<(Str
             previous = Some(word);
         }
     };
-    let name = title.rsplit_once('.').map_or(title, |(name, _)| name);
+    let name = match title.rsplit_once('.') {
+        Some((name, ending)) if ending.chars().all(char::is_alphanumeric) => name,
+        _ => title,
+    };
     count(name, TITLE_WEIGHT);
     texts.for_each(|text| count(text, 1));
-    counts.retain(|term, count| *count >= if term.contains(' ') { 2 } else { 1 });
+    counts.retain(|_, count| *count >= LEAST_USES);
     let total: usize = counts.values().sum();
     let mut ranked: Vec<(String, usize)> = counts.into_iter().collect();
     ranked.sort_by(|left, right| right.1.cmp(&left.1).then_with(|| left.0.cmp(&right.0)));
@@ -65,7 +78,7 @@ fn is_telling(word: &str) -> bool {
     word.chars().count() >= 3
         && word.chars().all(char::is_alphabetic)
         && !COMMON_WORDS.contains(&word)
-        && !PLAIN_WORDS.contains(&word)
+        && !PLAIN_WORDS.split(' ').any(|plain| plain == word)
 }
 
 #[derive(Serialize)]
@@ -259,8 +272,14 @@ mod tests {
         let mut connection = db::open(&data).unwrap();
         for (title, text) in [
             ("Sourdough basics", "Sourdough starter needs flour"),
-            ("Rye loaf", "A rye sourdough with a long rise"),
-            ("Bike repair", "Fix the chain"),
+            (
+                "Rye loaf",
+                "A rye sourdough with a long rise. Feed the sourdough. Check it",
+            ),
+            (
+                "Bike repair",
+                "Fix the chain, then check it and check again",
+            ),
         ] {
             let item = add_item(
                 &connection,

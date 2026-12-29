@@ -1,4 +1,7 @@
-use std::{cmp::Reverse, collections::HashMap};
+use std::{
+    cmp::Reverse,
+    collections::{HashMap, HashSet},
+};
 
 use anyhow::Result;
 use rusqlite::{Connection, OptionalExtension, params};
@@ -13,6 +16,7 @@ const RANK_OFFSET: f64 = 60.0;
 const RESULTS: usize = 60;
 const PASSAGES: usize = 3;
 const EXCERPT: usize = 240;
+const STEM: usize = 5;
 
 pub const COMMON_WORDS: [&str; 59] = [
     "a", "an", "and", "are", "as", "at", "be", "but", "by", "do", "does", "for", "from", "had",
@@ -79,6 +83,11 @@ pub fn search(
                 candidate.passages.extend(by_words);
             }
         }
+        for (item, candidate) in std::mem::take(&mut candidates) {
+            if candidate.by_meaning || says_enough(connection, &candidate.passages, &words)? {
+                candidates.insert(item, candidate);
+            }
+        }
     }
     let mut ranked: Vec<(i64, Candidate)> = candidates.into_iter().collect();
     ranked.sort_by(|(left_id, left), (right_id, right)| {
@@ -140,6 +149,25 @@ fn word_ranking(
         ranking[place].1.push(passage);
     }
     Ok(ranking)
+}
+
+fn says_enough(connection: &Connection, passages: &[i64], words: &[String]) -> Result<bool> {
+    if words.len() < 3 {
+        return Ok(true);
+    }
+    let mut query = connection.prepare_cached(
+        "SELECT i.title || ' ' || p.text FROM passages p JOIN items i ON i.id = p.item_id WHERE p.id = ?1",
+    )?;
+    let mut said = HashSet::new();
+    for id in passages.iter().take(PASSAGES) {
+        let text: Option<String> = query.query_row([id], |row| row.get(0)).optional()?;
+        let text = text.unwrap_or_default().to_lowercase();
+        said.extend(words.iter().filter(|word| {
+            let stem: String = word.chars().take(STEM).collect();
+            text.contains(&stem)
+        }));
+    }
+    Ok(said.len() * 2 >= words.len())
 }
 
 type Meaning = (i64, f32, Vec<i64>);
@@ -241,7 +269,11 @@ fn hit(
 }
 
 fn excerpt(text: &str, words: &[String]) -> String {
-    let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let text = text
+        .split_whitespace()
+        .filter(|word| !word.chars().all(|letter| "#|-*=".contains(letter)))
+        .collect::<Vec<_>>()
+        .join(" ");
     if text.len() <= EXCERPT {
         return text;
     }
@@ -324,6 +356,13 @@ mod tests {
         let found = search(&connection, "how do I bake", Some(&direction(0.0)), "").unwrap();
         assert_eq!(found[0].matched, "both");
         assert_eq!(titles(found), ["bread.txt", "IMG_1.jpg", "tax.txt"]);
+        let found = search(
+            &connection,
+            "bake a sourdough loaf slowly",
+            Some(&direction(0.0)),
+            "",
+        );
+        assert_eq!(titles(found.unwrap()), ["bread.txt", "IMG_1.jpg"]);
         assert_eq!(
             titles(search(&connection, "img", None, "image").unwrap()).len(),
             2

@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: built
+      - run: |
+          chmod +x built/mindcache-linux/mindcache
+          tar -czf mindcache-linux-x64.tar.gz -C built/mindcache-linux mindcache
+          (cd built/mindcache-windows && zip -q ../../mindcache-windows-x64.zip mindcache.exe)
+          (cd built/mindcache-extension && zip -qr ../../mindcache-extension.zip .)
+          gh release create "$GITHUB_REF_NAME" mindcache-*.tar.gz mindcache-*.zip --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

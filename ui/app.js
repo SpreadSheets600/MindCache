@@ -76,8 +76,10 @@ function place(item) {
     const url = new URL(item.location);
     return url.hostname.replace(/^www\./, "") + (url.pathname === "/" ? "" : decodeURI(url.pathname));
   }
-  return item.location;
+  return shortened(item.location.split(/[\\/]/).slice(0, -1));
 }
+
+const shortened = (parts) => (parts.length > 3 ? ["…", ...parts.slice(-2)] : parts).join("/");
 
 function pageAddress(item, seconds) {
   if (seconds === null || seconds === undefined || !item.location.includes("youtube.com/watch")) return item.location;
@@ -102,7 +104,7 @@ function tile(item) {
   const frame = make("span", { className: "frame" });
   if (passage?.preview) frame.append(make("img", { src: `/api/previews/${passage.id}`, alt: "", loading: "lazy" }));
   else frame.append(icon(ICONS[item.kind]));
-  if (item.kind === "video") frame.append(make("span", { className: "time" }, clock(seconds ?? 0)));
+  if (item.kind === "video") frame.append(make("span", { className: "time" }, seconds ? clock(seconds) : icon("play")));
   const title = make("span", { className: "cut", title: item.location }, item.title);
   const open = attempt(() => view(item.id, seconds ?? 0));
   return make("li", {}, make("button", { type: "button", className: "tile", "data-result": "", onclick: open }, frame, title));
@@ -334,7 +336,7 @@ async function showFolders() {
     return make(
       "li",
       { className: "row" },
-      make("div", { className: "open" }, icon("folder"), make("span", { className: "title cut", title: folder.path }, folder.path), make("span", { className: "note" }, folder.available ? state : "Not available. Connect the drive to update it.")),
+      make("div", { className: "open" }, icon("folder"), make("span", { className: "title cut" }, folder.path.split(/[\\/]/).findLast(Boolean) ?? folder.path), make("span", { className: "note cut", title: folder.path }, `${folder.available ? state : "Not connected"} · ${folder.path}`)),
       tool("trash-2", `Remove ${folder.path}`, remove),
     );
   });

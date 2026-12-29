@@ -115,7 +115,9 @@ impl Model {
 
 fn session(environment: &Environment, path: &Path) -> ort::Result<Session> {
     let threads = thread::available_parallelism().map_or(2, |count| count.get() / 2);
-    let mut builder = Session::builder(environment)?.with_intra_threads(threads.clamp(1, 8))?;
+    let mut builder = Session::builder(environment)?
+        .with_intra_threads(threads.clamp(1, 4))?
+        .with_intra_op_spinning(false)?;
     builder.commit_from_file(path)
 }
 

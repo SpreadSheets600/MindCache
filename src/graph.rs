@@ -96,6 +96,8 @@ enum Link {
     Related { item: i64, related: i64 },
 }
 
+type Uses = Vec<(i64, f64)>;
+
 pub fn build(connection: &Connection) -> Result<Graph> {
     let mut items = recent_items(connection)?;
     let ids: HashSet<i64> = items.iter().map(|item| item.id).collect();
@@ -137,7 +139,7 @@ fn shared_topics(
     ids: &HashSet<i64>,
     links: &mut Vec<Link>,
 ) -> Result<Vec<Topic>> {
-    let mut uses: BTreeMap<String, Vec<(i64, f64)>> = BTreeMap::new();
+    let mut uses: BTreeMap<String, Uses> = BTreeMap::new();
     let mut query = connection.prepare("SELECT item_id, term, weight FROM topics")?;
     let mut rows = query.query([])?;
     while let Some(row) = rows.next()? {
@@ -151,7 +153,7 @@ fn shared_topics(
     let total = ids.len() as f64;
     let most = (total * COMMON_SHARE).max(3.0) as usize;
     uses.retain(|_, items| (2..=most).contains(&items.len()));
-    let mut ranked: Vec<(f64, String, Vec<(i64, f64)>)> = uses
+    let mut ranked: Vec<(f64, String, Uses)> = uses
         .into_iter()
         .map(|(term, items)| {
             let rarity = (1.0 + total / items.len() as f64).ln();

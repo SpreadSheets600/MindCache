@@ -158,8 +158,10 @@ fn plain_text(path: &Path) -> Result<String> {
 pub fn decode(bytes: &[u8]) -> Result<String> {
     let wide = |pair: fn([u8; 2]) -> u16| {
         let units: Vec<u16> = bytes[2..]
-            .chunks_exact(2)
-            .map(|two| pair([two[0], two[1]]))
+            .as_chunks()
+            .0
+            .iter()
+            .map(|two| pair(*two))
             .collect();
         String::from_utf16_lossy(&units)
     };

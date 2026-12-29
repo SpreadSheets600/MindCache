@@ -625,6 +625,18 @@ fn clean_address(address: &str) -> Result<Url> {
     {
         url.set_fragment(None);
     }
+    let tracks = |name: &str| name.starts_with("utm_") || matches!(name, "fbclid" | "gclid");
+    if url.query_pairs().any(|(name, _)| tracks(&name)) {
+        let kept: Vec<(String, String)> = url
+            .query_pairs()
+            .filter(|(name, _)| !tracks(name))
+            .map(|(name, value)| (name.into(), value.into()))
+            .collect();
+        url.set_query(None);
+        if !kept.is_empty() {
+            url.query_pairs_mut().extend_pairs(kept);
+        }
+    }
     Ok(url)
 }
 
@@ -775,6 +787,12 @@ mod tests {
                 .unwrap()
                 .as_str(),
             "https://example.com/#/inbox"
+        );
+        assert_eq!(
+            clean_address("https://example.com/a?utm_source=mail&id=7&fbclid=x")
+                .unwrap()
+                .as_str(),
+            "https://example.com/a?id=7"
         );
         assert!(clean_address("file:///etc/passwd").is_err());
     }

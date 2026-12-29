@@ -1,5 +1,6 @@
 import { drawGraph } from "/graph.js";
 
+const EXTENSION_HELP = "https://github.com/SpreadSheets600/MindCache#browser-extension";
 const KINDS = { "": "Everything", page: "Pages", document: "Documents", image: "Images", video: "Videos" };
 const ICONS = { page: "globe", document: "file-text", image: "image", video: "film" };
 const PAGE_SIZE = 60;
@@ -368,6 +369,7 @@ async function showGraph() {
     else openFile(item);
   };
   stopGraph();
+  find("graph").parentElement.hidden = !graph.items.length;
   find("graph-label").textContent = graph.items.length ? "Drag to move, scroll to zoom, select a point to open it" : "The graph fills in as you save pages and add folders.";
   stopGraph = drawGraph(find("graph"), graph, find("graph-label"), { open, go });
   find("topics").replaceChildren(...graph.topics.map((topic) => make("button", { type: "button", onclick: () => go(topic.name) }, topic.name)));
@@ -402,7 +404,7 @@ function showSetup() {
   const steps = [];
   if (!status.model.ready) steps.push(...modelOption());
   if (!status.folders) steps.push(option("Your files", "Choose the folders with your documents, pictures and videos.", button("Choose a folder", chooseFolder, status.model.ready)));
-  if (!status.extension && !status.counts.page) steps.push(option("Your browser", "Add the MindCache extension to save pages you want to find again.", null));
+  if (!status.extension && !status.counts.page) steps.push(option("Your browser", "Add the MindCache extension to save pages you want to find again.", make("a", { className: "button", href: EXTENSION_HELP, target: "_blank", rel: "noreferrer" }, "See how")));
   const needed = !status.model.ready || !status.folders;
   find("setup").replaceChildren(...(needed ? [make("div", { className: "panel" }, ...steps)] : []));
 }

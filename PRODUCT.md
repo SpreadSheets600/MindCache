@@ -1,39 +1,26 @@
 # Product
 
-<!-- impeccable:product-schema 1 -->
+MindCache finds things you saw, saved or made, on your own computer: web pages, documents, images and moments inside videos. You describe what you remember, and it answers by words and by meaning.
 
-## Platform
+## Who it is for
 
-web
+Anyone with a normal laptop. It must stay out of the way: small, quiet, and close to no memory when nobody is searching.
 
-## Users
+## What it does
 
-People using their own computer who want to find something they previously saw, saved, or created.
+- Reads the folders you choose and keeps up with changes.
+- Saves browser pages when you ask, or automatically if you turn that on. New installations start with it off.
+- Searches everything together, and opens the result where it lives.
+- Draws a graph of the topics your recent items share.
 
-## Product Purpose
+## What it does not do
 
-MindCache is a personal memory layer that helps a user recall material when they need it. The user directs capture, search, and any AI assistance; the product is a tool for recall rather than an autonomous agent.
+- Write summaries or answers, or talk to a remote AI service.
+- Copy, move or change your files.
+- Send your data anywhere. It downloads the search model once and fetches pages you save from their own sites.
 
-## Operating Context
+## Principles
 
-A local web dashboard, a browser extension, and a local backend work together. The extension captures browsing activity according to the user's settings; the dashboard provides search, documents, a knowledge graph, privacy settings, model configuration, and setup. The web app can be used while the extension is disconnected.
-
-## Capabilities and Constraints
-
-- Support browser pages, notes, and uploaded files, with search results that explain their matches when evidence is available.
-- Users control capture, exclusions, history, and deletion; new installations start with automatic tracking off.
-- Users choose models independently for embedding and generation. The existing application supports local Transformers, Ollama, and explicitly configured OpenAI-compatible providers.
-- The user's desired privacy boundary is that personal memory remains on their computer. The current implementation also permits explicitly configured remote AI, network model downloads, and page fetching. The exact treatment of those network operations is awaiting clarification; do not claim the current application is fully offline.
-- The existing embedding index cannot safely change models without rebuilding; the application currently blocks that change.
-
-## Brand Commitments
-
-The product is called MindCache. Its browser extension is an integral part of the product. The user prefers the earlier MindCache dashboard as the basis of the main web experience and has requested a clean, minimal, welcoming interface.
-
-## Product Principles
-
-- Help people find and understand their own information.
-- Make capture and AI choices explicit and user-controlled.
-- Keep the experience useful without requiring a model download.
-- Describe storage and network behavior accurately.
-- Keep the web workspace and browser capture connected to the same memory.
+- Retrieval first. A feature that does not help someone find something does not belong.
+- Say plainly what is stored, what is running and what failed.
+- Calm, minimal and professional, in light and dark.

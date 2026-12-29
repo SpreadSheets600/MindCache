@@ -499,6 +499,7 @@ const route = attempt(async () => {
   find("query").value = search.query;
   showKinds();
   if (arrived && matchMedia("(pointer: fine)").matches) find("query").focus();
+  if (asked.has("view")) await view(Number(asked.get("view")), Number(asked.get("at")));
   await runSearch();
 });
 window.addEventListener("hashchange", route);

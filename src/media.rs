@@ -1,5 +1,5 @@
 use std::{
-    io::{BufRead, BufReader, Read},
+    io::{BufRead, BufReader},
     path::{Path, PathBuf},
     process::{Command, Stdio},
     thread,
@@ -189,7 +189,7 @@ fn sample(ffmpeg: &Path, video: &Path, gap: f64, keyframes: bool) -> Result<Vec<
     let mut pictures = BufReader::new(child.stdout.take().context("ffmpeg gave no pictures")?);
 
     let mut kept: Vec<(usize, Vec<u8>)> = Vec::new();
-    let mut last = None;
+    let mut last: Option<Vec<u8>> = None;
     let mut index = 0;
     while let Some(picture) = read_ppm(&mut pictures)? {
         let shape = imageops::resize(&imageops::grayscale(&picture), 16, 16, FilterType::Triangle)

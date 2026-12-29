@@ -15,7 +15,7 @@ notify = "9.0.1"
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "download-binaries", "tls-rustls", "copy-dylibs", "api-22"] }
 pdf-extract = "0.12.1"
 quick-xml = "0.43.0"
-rusqlite = { version = "0.44.0", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled", "fallible_uint"] }
 scraper = { version = "0.29.0", default-features = false }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

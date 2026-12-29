@@ -38,3 +38,20 @@ jobs:
         with:
           name: mindcache-${{ matrix.name }}
           path: target/release/${{ matrix.binary }}
+
+  extension:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run check
+      - run: bun test
+      - run: bun run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mindcache-extension
+          path: extension/dist

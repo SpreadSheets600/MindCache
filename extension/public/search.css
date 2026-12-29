@@ -1,0 +1,34 @@
+:root {
+  color-scheme: light dark;
+  --hue: 250;
+  --surface: light-dark(oklch(0.995 0.001 var(--hue)), oklch(0.19 0.007 var(--hue)));
+  --surface-2: light-dark(oklch(0.95 0.004 var(--hue)), oklch(0.225 0.008 var(--hue)));
+  --text: light-dark(oklch(0.22 0.01 var(--hue)), oklch(0.94 0.004 var(--hue)));
+  --muted: light-dark(oklch(0.47 0.012 var(--hue)), oklch(0.74 0.008 var(--hue)));
+  --accent: light-dark(oklch(0.5 0.14 var(--hue)), oklch(0.75 0.12 var(--hue)));
+  --on-accent: light-dark(oklch(0.99 0 0), oklch(0.18 0.02 var(--hue)));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--surface); }
+body { display: grid; grid-template-rows: auto 1fr auto; gap: 8px; width: 420px; height: 480px; margin: 0; padding: 12px; color: var(--text); font: 400 14px/1.5 system-ui, "Segoe UI", sans-serif; }
+body.framed { width: auto; height: 100vh; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+input, button { font: inherit; color: inherit; }
+input { width: 100%; height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--surface-2); font-size: 16px; }
+input::placeholder { color: var(--muted); opacity: 1; }
+#results { overflow-y: auto; }
+.hit { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 0 12px; width: 100%; padding: 8px; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer; }
+.hit.plain { grid-template-columns: minmax(0, 1fr); padding: 8px 16px; }
+.hit:hover, .hit:focus-visible { background: var(--surface-2); }
+.hit img { width: 56px; height: 42px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
+.hit span { display: grid; }
+.hit b { font-weight: 500; }
+.hit b, .hit small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hit small, #note { color: var(--muted); font-size: 14px; }
+footer { display: flex; align-items: center; gap: 8px; }
+#note { flex: 1; min-width: 0; margin: 0; padding-left: 16px; }
+footer a, footer button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 10px; background: none; color: var(--text); font-weight: 500; line-height: 32px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+footer a:hover { background: var(--surface-2); }
+footer button { background: var(--accent); color: var(--on-accent); }
+footer button:disabled { opacity: 0.6; cursor: default; }

@@ -1,0 +1,17 @@
+{
+  "name": "mindcache-extension",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc",
+    "test": "bun test",
+    "build": "rm -rf dist && cp -r public dist && bun build src/background.ts src/search.ts --outdir dist --minify && bun build src/extract.ts --outdir dist --minify --format iife"
+  },
+  "dependencies": {
+    "defuddle": "^0.19.13"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "typescript": "^7.1.2"
+  }
+}

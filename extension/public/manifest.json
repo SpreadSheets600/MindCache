@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAjQLCiMEnmJ+75g/CmdKiEFSzLM8/zWhpO6/xX0KjplQYRKQSeuE0UYzwpL2fOcvHEjG4s0w0iamWLk1whqnpkVLP3+iRMwKFHyBG4xlOQTDe8P3C0A8LlTNGqnYgoBt2i+ZoKKUxDopwu0txSHSr2NJ83v41PCWxifEVlMs0zDisa8bcPaz6/1qp8JzqQvyrFiiw6rkTeNuMuqP7Qs3okUfBLUfrzwhaDsowWyCYb73KHzeLqwPbsWobZwAXnLEnT2oxH7uBgjr5e54+pMzDVz4xfKdRz5sV7OvDrx6LaonHbua1d68yNdvB1ZiSR9lVbm9Wh8so/aq/4ocwoyW8YwIDAQAB",
+  "name": "MindCache",
+  "version": "2.0.0",
+  "description": "Save pages and search them together with your files. Everything stays on your computer.",
+  "minimum_chrome_version": "120",
+  "icons": { "16": "icon-16.png", "32": "icon-32.png", "48": "icon-48.png", "128": "icon-128.png" },
+  "permissions": ["tabs", "storage", "contextMenus", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "action": { "default_popup": "search.html", "default_title": "Search MindCache", "default_icon": { "16": "icon-16.png", "32": "icon-32.png" } },
+  "background": { "service_worker": "background.js", "type": "module" },
+  "web_accessible_resources": [{ "resources": ["search.html"], "matches": ["<all_urls>"] }],
+  "commands": {
+    "toggle-search-overlay": {
+      "suggested_key": { "default": "Ctrl+Shift+K", "mac": "MacCtrl+Shift+K" },
+      "description": "Search MindCache on this page"
+    },
+    "capture-page": {
+      "suggested_key": { "default": "Ctrl+Shift+S", "mac": "MacCtrl+Shift+S" },
+      "description": "Save this page to MindCache"
+    }
+  }
+}

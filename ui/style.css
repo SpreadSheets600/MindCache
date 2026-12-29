@@ -114,6 +114,7 @@ progress::-webkit-progress-bar { background: var(--surface-2); }
 progress::-webkit-progress-value { background: var(--accent); }
 progress::-moz-progress-bar { background: var(--accent); }
 .wrong { color: var(--danger); }
+.wrong::first-letter { text-transform: uppercase; }
 .empty { padding: 48px 24px; border-radius: var(--r-card); background: var(--surface); text-align: center; }
 
 .graph { height: min(64svh, 640px); overflow: hidden; border-radius: var(--r-card); background: var(--surface); }

@@ -288,6 +288,7 @@ async function view(id, seconds) {
     ...(item.kind === "video" && moments.length > 1 ? [make("div", { className: "moments" }, ...moments)] : []),
   );
   if (!dialog.open) dialog.showModal();
+  moments[frames.findLastIndex((frame) => (frame.seconds ?? 0) <= seconds)]?.scrollIntoView({ block: "nearest", inline: "center" });
 }
 find("viewer").addEventListener("close", () => find("viewer").replaceChildren());
 for (const dialog of document.querySelectorAll("dialog")) {

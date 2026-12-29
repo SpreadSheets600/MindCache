@@ -3,6 +3,7 @@ const REPULSION = 900;
 const SPRING = 0.04;
 const LENGTH = 60;
 const CENTER = 0.012;
+const MARGIN = 96;
 
 function layout(nodes, links, heat) {
   for (let first = 0; first < nodes.length; first++) {
@@ -84,7 +85,7 @@ export function drawGraph(canvas, graph, label, { open, go }) {
     const xs = all.map((node) => node.x);
     const ys = all.map((node) => node.y);
     const [left, right, top, bottom] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-    camera.zoom = Math.min(2, canvas.clientWidth / (right - left + 120), canvas.clientHeight / (bottom - top + 120));
+    camera.zoom = Math.min(2, (canvas.clientWidth - MARGIN) / (right - left + 1), (canvas.clientHeight - MARGIN) / (bottom - top + 1));
     camera.x = (left + right) / 2;
     camera.y = (top + bottom) / 2;
   }
@@ -129,7 +130,8 @@ export function drawGraph(canvas, graph, label, { open, go }) {
     context.textAlign = "center";
     context.font = `500 ${13 / camera.zoom}px system-ui, sans-serif`;
     const taken = [];
-    const named = [...all].sort((a, b) => (b === hovered) - (a === hovered) || b.radius - a.radius);
+    const urgency = (node) => (node === hovered ? 2 : hovered?.near.has(node) ? 1 : 0);
+    const named = [...all].sort((a, b) => urgency(b) - urgency(a) || b.radius - a.radius);
     for (const node of named) {
       const most = node === hovered ? 60 : 24;
       const name = node.title.length > most ? `${node.title.slice(0, most - 1).trimEnd()}…` : node.title;
@@ -174,7 +176,7 @@ export function drawGraph(canvas, graph, label, { open, go }) {
   };
   const zoom = (event, factor) => {
     const before = point(event);
-    camera.zoom = Math.max(0.1, Math.min(6, camera.zoom * factor));
+    camera.zoom = Math.max(0.05, Math.min(6, camera.zoom * factor));
     const after = point(event);
     camera.x += before.x - after.x;
     camera.y += before.y - after.y;
